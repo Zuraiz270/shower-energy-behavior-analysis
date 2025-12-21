@@ -1,0 +1,293 @@
+---
+title: "Bonus Exercise 01 - Applied Data Analytics and Machine Learning"
+author: "Zuraiz_2177213"
+date: "`r Sys.Date()`"
+output: 
+  pdf_document:
+    toc: true
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
+```
+
+# Disclosure on AI Usage
+
+I used AI tools to help me with parts of this assignment. Specifically:
+
+- Debugging some R code errors I encountered
+- Checking if my hypothesis formulations were correct
+- Formatting the R Markdown structure
+
+The statistical reasoning and interpretation of results are my own work based on the lecture materials.
+
+---
+
+# Loading the Data
+
+```{r}
+library(dplyr)
+library(tidyr)
+
+# Reading the data files
+shower <- read.csv("Shower_data.csv", sep = ";", dec = ",")
+survey <- read.csv("Shower_survey_data.csv", sep = ";", dec = ",")
+
+# Quick look
+head(shower)
+head(survey)
+```
+
+From the data, I can see that:
+
+- The shower data has info about each shower (volume, temperature, etc.)
+- The survey data has demographics (income, gender)
+- Both link via Hh_ID
+
+---
+
+# Task 1: Does Real-Time Feedback Reduce Energy Use?
+
+## Setting Up the Hypotheses
+
+From Section 4.3, we need competing hypotheses:
+
+**H0:** Real-time feedback does not reduce energy consumption. The change in energy from baseline to intervention is the same for both groups.
+
+**H1:** Real-time feedback causes a larger reduction in energy consumption.
+
+This is one-sided since we expect feedback to *decrease* energy use. Using alpha = 0.05.
+
+## The Approach
+
+Following Section 5 on Experiments, treatment effects should be measured as **change over time**. Simply comparing raw group means ignores individual differences.
+
+The approach:
+
+1. Remove first shower (often irregular)
+2. Define baseline (showers 2-11) and intervention (shower 12+)
+3. Calculate energy change per household
+4. Compare changes between treatment and control
+
+```{r}
+# Calculate energy per shower
+shower$energy <- (shower$Volume * (shower$Avgtemperature - 12) / 0.65) * 4.184 / 3600
+
+# Remove first shower, define phases
+shower_clean <- shower %>%
+  filter(Shower > 1) %>%
+  mutate(phase = ifelse(Shower <= 11, "baseline", "intervention"))
+
+# Calculate mean energy per household per phase
+hh_energy <- shower_clean %>%
+  group_by(Hh_ID, group, phase) %>%
+  summarize(mean_energy = mean(energy, na.rm = TRUE), .groups = "drop") %>%
+  pivot_wider(names_from = phase, values_from = mean_energy) %>%
+  filter(!is.na(baseline) & !is.na(intervention))
+
+# Calculate savings (baseline - intervention, so positive = saved energy)
+hh_energy$savings <- hh_energy$baseline - hh_energy$intervention
+
+# Define treatment vs control
+hh_energy$is_treatment <- hh_energy$group != 5
+
+# Summary stats
+cat("Treatment group (with feedback):\n")
+treat_savings <- hh_energy$savings[hh_energy$is_treatment]
+cat("  N households:", length(treat_savings), "\n")
+cat("  Mean savings:", round(mean(treat_savings, na.rm = TRUE), 4), "kWh\n")
+cat("  (positive = energy reduced)\n")
+
+cat("\nControl group (no feedback):\n")
+ctrl_savings <- hh_energy$savings[!hh_energy$is_treatment]
+cat("  N households:", length(ctrl_savings), "\n")  
+cat("  Mean savings:", round(mean(ctrl_savings, na.rm = TRUE), 4), "kWh\n")
+```
+
+## Running the Test
+
+If feedback works, treatment group should have GREATER savings than control.
+
+```{r}
+result1 <- t.test(treat_savings, ctrl_savings, alternative = "greater")
+result1
+```
+
+## Interpretation
+
+```{r}
+cat("P-value:", result1$p.value, "\n")
+```
+
+Following Section 4.3a:
+
+- If p-value < 0.05: reject H0, feedback causes greater energy reduction
+- If p-value >= 0.05: cannot reject H0
+
+**Conclusion:** `r if(result1$p.value < 0.05) {"We reject H0. Real-time feedback significantly reduces energy consumption compared to receiving no feedback."} else {"We fail to reject H0. The evidence is not strong enough to claim feedback causes additional savings beyond what the control group experienced."}`
+
+By comparing the *change* in behavior rather than absolute levels, we control for the fact that some households naturally use more energy than others. This is the within-subject approach from Section 5.
+
+---
+
+# Task 2: Do Wealthy People Save Less Water?
+
+## Setting Up the Hypotheses
+
+The question asks about **savings** (change in behavior), not absolute water usage.
+
+**H0:** There is no difference in water savings between high-income (9000 CHF or more) and lower-income households.
+
+**H1:** There is a difference in water savings between income groups.
+
+Two-sided test since I have no prior expectation about direction.
+
+## Preparing the Data
+
+```{r}
+# Merge datasets
+combined <- merge(shower, survey, by = "Hh_ID")
+
+# Remove missing income
+combined_clean <- combined %>%
+  filter(einkommen != "Keine Angabe" & einkommen != "")
+
+# Define phases
+combined_clean <- combined_clean %>%
+  filter(Shower > 1) %>%
+  mutate(phase = ifelse(Shower <= 11, "baseline", "intervention"))
+
+# Define income groups
+high_income <- c("9000 - 9999 Fr.", "10000 Fr. und mehr")
+combined_clean$income_group <- ifelse(combined_clean$einkommen %in% high_income,
+                                       "high", "lower")
+```
+
+Now calculate volume change per household:
+
+```{r}
+# Mean volume per household per phase
+hh_volume <- combined_clean %>%
+  group_by(Hh_ID, income_group, phase) %>%
+  summarize(mean_vol = mean(Volume, na.rm = TRUE), .groups = "drop") %>%
+  pivot_wider(names_from = phase, values_from = mean_vol) %>%
+  filter(!is.na(baseline) & !is.na(intervention))
+
+# Calculate savings (positive = saved water)
+hh_volume$vol_savings <- hh_volume$baseline - hh_volume$intervention
+
+# Summary
+cat("High income households:\n")
+high_sav <- hh_volume$vol_savings[hh_volume$income_group == "high"]
+cat("  N =", length(high_sav), "\n")
+cat("  Mean savings =", round(mean(high_sav, na.rm = TRUE), 2), "L\n")
+
+cat("\nLower income households:\n")
+low_sav <- hh_volume$vol_savings[hh_volume$income_group == "lower"]
+cat("  N =", length(low_sav), "\n")
+cat("  Mean savings =", round(mean(low_sav, na.rm = TRUE), 2), "L\n")
+```
+
+## The Test
+
+```{r}
+result2 <- t.test(high_sav, low_sav, alternative = "two.sided")
+result2
+```
+
+## Interpretation
+
+```{r}
+cat("P-value:", result2$p.value, "\n")
+```
+
+From Section 4.4, with alpha = 0.05:
+
+- Type I error = rejecting H0 when true
+- Type II error = failing to reject H0 when false
+
+**Conclusion:** `r if(result2$p.value < 0.05) {"P-value < 0.05, so we reject H0. Income does affect how much water people save."} else {"P-value >= 0.05, so we fail to reject H0. High-income and lower-income households show similar water savings. Income does not appear to affect conservation behavior."}`
+
+I expected wealthier households to care less about saving water. Turns out that is not the case here - maybe saving water is more about habits than finances.
+
+---
+
+# Task 3: Do Men and Women Shower Differently?
+
+## The Hypotheses
+
+**H0:** Male and female participants have the same baseline shower volume.
+
+**H1:** They have different baseline shower volumes.
+
+Two-sided test.
+
+## Baseline Data
+
+Using baseline phase (showers 2-11) from the merged data:
+
+```{r}
+# Baseline phase only
+baseline <- combined %>%
+  filter(Shower > 1 & Shower <= 11) %>%
+  filter(gesl != "" & !is.na(gesl))
+
+# Aggregate to household level
+hh_baseline <- baseline %>%
+  group_by(Hh_ID, gesl) %>%
+  summarize(avg_volume = mean(Volume, na.rm = TRUE), .groups = "drop")
+
+# Summary by gender
+cat("Male participants:\n")
+male_vol <- hh_baseline$avg_volume[grepl("nnlich", hh_baseline$gesl)]
+cat("  N households:", length(male_vol), "\n")
+cat("  Mean volume:", round(mean(male_vol, na.rm = TRUE), 2), "L\n")
+
+cat("\nFemale participants:\n")
+female_vol <- hh_baseline$avg_volume[grepl("weiblich", hh_baseline$gesl)]
+cat("  N households:", length(female_vol), "\n")
+cat("  Mean volume:", round(mean(female_vol, na.rm = TRUE), 2), "L\n")
+```
+
+## The Test
+
+```{r}
+result3 <- t.test(male_vol, female_vol, alternative = "two.sided")
+result3
+```
+
+## Interpretation
+
+```{r}
+cat("P-value:", result3$p.value, "\n")
+```
+
+From Central Limit Theorem (Section 2.5), with N > 30 per group, the t-test is appropriate.
+
+**Conclusion:** `r if(result3$p.value < 0.05) {"We reject H0. Men and women use significantly different amounts of water during baseline showers."} else {"We fail to reject H0. Gender does not significantly influence baseline shower volume."}`
+
+I thought women might use more water since people say they take longer showers. But volume and duration are different - flow rate matters too.
+
+---
+
+# Summary
+
+| Task | Question | Test | p-value | Result |
+|------|----------|------|---------|--------|
+| 1 | Feedback reduces energy? | One-sided t-test on savings | `r round(result1$p.value, 4)` | `r if(result1$p.value < 0.05) "Reject H0" else "Keep H0"` |
+| 2 | Income affects savings? | Two-sided t-test on savings | `r round(result2$p.value, 4)` | `r if(result2$p.value < 0.05) "Reject H0" else "Keep H0"` |
+| 3 | Gender affects volume? | Two-sided t-test | `r round(result3$p.value, 4)` | `r if(result3$p.value < 0.05) "Reject H0" else "Keep H0"` |
+
+Key methodology points:
+
+1. For treatment effects (Task 1 & 2), I compared **changes** from baseline to intervention
+2. Aggregated to household level to avoid pseudo-replication
+3. Used appropriate one/two-sided tests based on hypotheses
+
+---
+
+# Session Info
+
+```{r}
+sessionInfo()
+```

@@ -1,0 +1,839 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+]{article}
+\usepackage{xcolor}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{color}
+\usepackage{fancyvrb}
+\newcommand{\VerbBar}{|}
+\newcommand{\VERB}{\Verb[commandchars=\\\{\}]}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+% Add ',fontsize=\small' for more characters per line
+\usepackage{framed}
+\definecolor{shadecolor}{RGB}{248,248,248}
+\newenvironment{Shaded}{\begin{snugshade}}{\end{snugshade}}
+\newcommand{\AlertTok}[1]{\textcolor[rgb]{0.94,0.16,0.16}{#1}}
+\newcommand{\AnnotationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\AttributeTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{#1}}
+\newcommand{\BaseNTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\BuiltInTok}[1]{#1}
+\newcommand{\CharTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\CommentTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textit{#1}}}
+\newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{#1}}
+\newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\DataTypeTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{#1}}
+\newcommand{\DecValTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\ErrorTok}[1]{\textcolor[rgb]{0.64,0.00,0.00}{\textbf{#1}}}
+\newcommand{\ExtensionTok}[1]{#1}
+\newcommand{\FloatTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\ImportTok}[1]{#1}
+\newcommand{\InformationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\NormalTok}[1]{#1}
+\newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.81,0.36,0.00}{\textbf{#1}}}
+\newcommand{\OtherTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{#1}}
+\newcommand{\PreprocessorTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textit{#1}}}
+\newcommand{\RegionMarkerTok}[1]{#1}
+\newcommand{\SpecialCharTok}[1]{\textcolor[rgb]{0.81,0.36,0.00}{\textbf{#1}}}
+\newcommand{\SpecialStringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\StringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\VariableTok}[1]{\textcolor[rgb]{0.00,0.00,0.00}{#1}}
+\newcommand{\VerbatimStringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\WarningTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\usepackage{longtable,booktabs,array}
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  pdftitle={Bonus Exercise 01 - Applied Data Analytics and Machine Learning},
+  pdfauthor={Zuraiz\_2177213},
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\title{Bonus Exercise 01 - Applied Data Analytics and Machine Learning}
+\author{Zuraiz\_2177213}
+\date{2025-12-21}
+
+\begin{document}
+\maketitle
+
+{
+\setcounter{tocdepth}{2}
+\tableofcontents
+}
+\section{Disclosure on AI Usage}\label{disclosure-on-ai-usage}
+
+I used AI tools to help me with parts of this assignment. Specifically:
+
+\begin{itemize}
+\tightlist
+\item
+  Debugging some R code errors I encountered
+\item
+  Checking if my hypothesis formulations were correct
+\item
+  Formatting the R Markdown structure
+\end{itemize}
+
+The statistical reasoning and interpretation of results are my own work
+based on the lecture materials.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\section{Loading the Data}\label{loading-the-data}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{library}\NormalTok{(dplyr)}
+\FunctionTok{library}\NormalTok{(tidyr)}
+
+\CommentTok{\# Reading the data files}
+\NormalTok{shower }\OtherTok{\textless{}{-}} \FunctionTok{read.csv}\NormalTok{(}\StringTok{"Shower\_data.csv"}\NormalTok{, }\AttributeTok{sep =} \StringTok{";"}\NormalTok{, }\AttributeTok{dec =} \StringTok{","}\NormalTok{)}
+\NormalTok{survey }\OtherTok{\textless{}{-}} \FunctionTok{read.csv}\NormalTok{(}\StringTok{"Shower\_survey\_data.csv"}\NormalTok{, }\AttributeTok{sep =} \StringTok{";"}\NormalTok{, }\AttributeTok{dec =} \StringTok{","}\NormalTok{)}
+
+\CommentTok{\# Quick look}
+\FunctionTok{head}\NormalTok{(shower)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##   Hh_ID group Totalshowers Shower Showerstops Showertime Breaktime Volume
+## 1  6395     5           40      1           1        111       102     18
+## 2  6395     5           40      2           0         46         0      7
+## 3  6395     5           40      3           1        112        80     20
+## 4  6395     5           40      4           0         49         0      9
+## 5  6395     5           40      5           0         59         0     10
+## 6  6395     5           40      6           1        110        70     19
+##   Avgtemperature  Flowrate
+## 1           31.0  9.729730
+## 2           25.5  9.130435
+## 3           30.0 10.714286
+## 4           30.0 11.020408
+## 5           32.0 10.169492
+## 6           31.5 10.363636
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{head}\NormalTok{(survey)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##   Hh_ID gruppe                 att1           att2           att3
+## 1  2445      6            Stimme zu    Indifferent Stimme eher zu
+## 2  2484      6       Stimme eher zu      Stimme zu      Stimme zu
+## 3  2516      4          Indifferent Stimme eher zu Stimme eher zu
+## 4  2593      4 Stimme eher nicht zu      Stimme zu      Stimme zu
+## 5  2640      2          Indifferent      Stimme zu      Stimme zu
+## 6  2643      2            Stimme zu    Indifferent    Indifferent
+##             att4           att5                 att6           att7
+## 1    Indifferent    Indifferent Stimme eher nicht zu    Indifferent
+## 2      Stimme zu Stimme eher zu            Stimme zu Stimme eher zu
+## 3    Indifferent Stimme eher zu          Indifferent Stimme eher zu
+## 4      Stimme zu      Stimme zu          Indifferent Stimme eher zu
+## 5 Stimme eher zu Stimme eher zu            Stimme zu      Stimme zu
+## 6      Stimme zu Stimme eher zu            Stimme zu Stimme eher zu
+##                   att8           att9           att10  beobachten vergleichen
+## 1 Stimme eher nicht zu    Indifferent     Indifferent    Eher oft Eher selten
+## 2      Stimme nicht zu    Indifferent  Stimme eher zu    Eher oft         Nie
+## 3          Indifferent Stimme eher zu     Indifferent         Oft         Nie
+## 4      Stimme nicht zu      Stimme zu       Stimme zu Eher selten Eher selten
+## 5       Stimme eher zu    Indifferent     Indifferent Eher selten      Selten
+## 6      Stimme nicht zu      Stimme zu Stimme nicht zu         Oft Eher selten
+##   austauschen was_andere_tun     messen1     messen2     gesl alter
+## 1    Eher oft       Eher oft Eher selten    Eher oft weiblich 50-64
+## 2         Oft           <NA>      Selten Eher selten männlich 50-64
+## 3         Oft       Eher oft      Selten         Oft männlich 50-64
+## 4    Eher oft         Selten Eher selten    Eher oft männlich   65+
+## 5    Eher oft    Eher selten      Selten    Eher oft männlich   65+
+## 6         Oft            Oft Eher selten    Eher oft männlich   65+
+##              miete       einkommen X03d_longhair X05a_goal_yn X06a_readable
+## 1      Mietwohnung 5000 - 5999 Fr.             0           Ja             4
+## 2 Eigentumswohnung 9000 - 9999 Fr.             1           Ja             5
+## 3      Mietwohnung    Keine Angabe             0           Ja             5
+## 4 Eigentumswohnung    Keine Angabe             0         Nein             2
+## 5      Mietwohnung 7000 - 7999 Fr.             0         <NA>             5
+## 6      Mietwohnung 6000 - 6999 Fr.             0         <NA>             5
+##   X08b_hhcomp_income X12b_underst_vol X12c_underst_ener sem01_verstaendlich
+## 1                 20                4                 3                  -2
+## 2                 50                5                -1                  -1
+## 3                 20                5                 5                  -2
+## 4                 10                5                -1                   0
+## 5                 20             <NA>              <NA>                  -3
+## 6                 80             <NA>              <NA>                  -3
+##   sem04_wirksam sem05_unnuetz sem11_nervig
+## 1            -2             2            0
+## 2            -2             3            2
+## 3            -3             2            0
+## 4             0             0            0
+## 5            -3             3            1
+## 6            -3             3            3
+\end{verbatim}
+
+From the data, I can see that:
+
+\begin{itemize}
+\tightlist
+\item
+  The shower data has info about each shower (volume, temperature, etc.)
+\item
+  The survey data has demographics (income, gender)
+\item
+  Both link via Hh\_ID
+\end{itemize}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\section{Task 1: Does Real-Time Feedback Reduce Energy
+Use?}\label{task-1-does-real-time-feedback-reduce-energy-use}
+
+\subsection{Setting Up the Hypotheses}\label{setting-up-the-hypotheses}
+
+From Section 4.3, we need competing hypotheses:
+
+\textbf{H0:} Real-time feedback does not reduce energy consumption. The
+change in energy from baseline to intervention is the same for both
+groups.
+
+\textbf{H1:} Real-time feedback causes a larger reduction in energy
+consumption.
+
+This is one-sided since we expect feedback to \emph{decrease} energy
+use. Using alpha = 0.05.
+
+\subsection{The Approach}\label{the-approach}
+
+Following Section 5 on Experiments, treatment effects should be measured
+as \textbf{change over time}. Simply comparing raw group means ignores
+individual differences.
+
+The approach:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Remove first shower (often irregular)
+\item
+  Define baseline (showers 2-11) and intervention (shower 12+)
+\item
+  Calculate energy change per household
+\item
+  Compare changes between treatment and control
+\end{enumerate}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Calculate energy per shower}
+\NormalTok{shower}\SpecialCharTok{$}\NormalTok{energy }\OtherTok{\textless{}{-}}\NormalTok{ (shower}\SpecialCharTok{$}\NormalTok{Volume }\SpecialCharTok{*}\NormalTok{ (shower}\SpecialCharTok{$}\NormalTok{Avgtemperature }\SpecialCharTok{{-}} \DecValTok{12}\NormalTok{) }\SpecialCharTok{/} \FloatTok{0.65}\NormalTok{) }\SpecialCharTok{*} \FloatTok{4.184} \SpecialCharTok{/} \DecValTok{3600}
+
+\CommentTok{\# Remove first shower, define phases}
+\NormalTok{shower\_clean }\OtherTok{\textless{}{-}}\NormalTok{ shower }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{filter}\NormalTok{(Shower }\SpecialCharTok{\textgreater{}} \DecValTok{1}\NormalTok{) }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{phase =} \FunctionTok{ifelse}\NormalTok{(Shower }\SpecialCharTok{\textless{}=} \DecValTok{11}\NormalTok{, }\StringTok{"baseline"}\NormalTok{, }\StringTok{"intervention"}\NormalTok{))}
+
+\CommentTok{\# Calculate mean energy per household per phase}
+\NormalTok{hh\_energy }\OtherTok{\textless{}{-}}\NormalTok{ shower\_clean }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{group\_by}\NormalTok{(Hh\_ID, group, phase) }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{summarize}\NormalTok{(}\AttributeTok{mean\_energy =} \FunctionTok{mean}\NormalTok{(energy, }\AttributeTok{na.rm =} \ConstantTok{TRUE}\NormalTok{), }\AttributeTok{.groups =} \StringTok{"drop"}\NormalTok{) }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{pivot\_wider}\NormalTok{(}\AttributeTok{names\_from =}\NormalTok{ phase, }\AttributeTok{values\_from =}\NormalTok{ mean\_energy) }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{filter}\NormalTok{(}\SpecialCharTok{!}\FunctionTok{is.na}\NormalTok{(baseline) }\SpecialCharTok{\&} \SpecialCharTok{!}\FunctionTok{is.na}\NormalTok{(intervention))}
+
+\CommentTok{\# Calculate savings (baseline {-} intervention, so positive = saved energy)}
+\NormalTok{hh\_energy}\SpecialCharTok{$}\NormalTok{savings }\OtherTok{\textless{}{-}}\NormalTok{ hh\_energy}\SpecialCharTok{$}\NormalTok{baseline }\SpecialCharTok{{-}}\NormalTok{ hh\_energy}\SpecialCharTok{$}\NormalTok{intervention}
+
+\CommentTok{\# Define treatment vs control}
+\NormalTok{hh\_energy}\SpecialCharTok{$}\NormalTok{is\_treatment }\OtherTok{\textless{}{-}}\NormalTok{ hh\_energy}\SpecialCharTok{$}\NormalTok{group }\SpecialCharTok{!=} \DecValTok{5}
+
+\CommentTok{\# Summary stats}
+\FunctionTok{cat}\NormalTok{(}\StringTok{"Treatment group (with feedback):}\SpecialCharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Treatment group (with feedback):
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{treat\_savings }\OtherTok{\textless{}{-}}\NormalTok{ hh\_energy}\SpecialCharTok{$}\NormalTok{savings[hh\_energy}\SpecialCharTok{$}\NormalTok{is\_treatment]}
+\FunctionTok{cat}\NormalTok{(}\StringTok{"  N households:"}\NormalTok{, }\FunctionTok{length}\NormalTok{(treat\_savings), }\StringTok{"}\SpecialCharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##   N households: 210
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{cat}\NormalTok{(}\StringTok{"  Mean savings:"}\NormalTok{, }\FunctionTok{round}\NormalTok{(}\FunctionTok{mean}\NormalTok{(treat\_savings, }\AttributeTok{na.rm =} \ConstantTok{TRUE}\NormalTok{), }\DecValTok{4}\NormalTok{), }\StringTok{"kWh}\SpecialCharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##   Mean savings: 0.1442 kWh
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{cat}\NormalTok{(}\StringTok{"  (positive = energy reduced)}\SpecialCharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##   (positive = energy reduced)
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{cat}\NormalTok{(}\StringTok{"}\SpecialCharTok{\textbackslash{}n}\StringTok{Control group (no feedback):}\SpecialCharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## 
+## Control group (no feedback):
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{ctrl\_savings }\OtherTok{\textless{}{-}}\NormalTok{ hh\_energy}\SpecialCharTok{$}\NormalTok{savings[}\SpecialCharTok{!}\NormalTok{hh\_energy}\SpecialCharTok{$}\NormalTok{is\_treatment]}
+\FunctionTok{cat}\NormalTok{(}\StringTok{"  N households:"}\NormalTok{, }\FunctionTok{length}\NormalTok{(ctrl\_savings), }\StringTok{"}\SpecialCharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)  }
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##   N households: 40
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{cat}\NormalTok{(}\StringTok{"  Mean savings:"}\NormalTok{, }\FunctionTok{round}\NormalTok{(}\FunctionTok{mean}\NormalTok{(ctrl\_savings, }\AttributeTok{na.rm =} \ConstantTok{TRUE}\NormalTok{), }\DecValTok{4}\NormalTok{), }\StringTok{"kWh}\SpecialCharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##   Mean savings: 0.3752 kWh
+\end{verbatim}
+
+\subsection{Running the Test}\label{running-the-test}
+
+If feedback works, treatment group should have GREATER savings than
+control.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{result1 }\OtherTok{\textless{}{-}} \FunctionTok{t.test}\NormalTok{(treat\_savings, ctrl\_savings, }\AttributeTok{alternative =} \StringTok{"greater"}\NormalTok{)}
+\NormalTok{result1}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## 
+##  Welch Two Sample t-test
+## 
+## data:  treat_savings and ctrl_savings
+## t = -2.6913, df = 75.799, p-value = 0.9956
+## alternative hypothesis: true difference in means is greater than 0
+## 95 percent confidence interval:
+##  -0.3739929        Inf
+## sample estimates:
+## mean of x mean of y 
+## 0.1442094 0.3752485
+\end{verbatim}
+
+\subsection{Interpretation}\label{interpretation}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{cat}\NormalTok{(}\StringTok{"P{-}value:"}\NormalTok{, result1}\SpecialCharTok{$}\NormalTok{p.value, }\StringTok{"}\SpecialCharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## P-value: 0.995623
+\end{verbatim}
+
+Following Section 4.3a:
+
+\begin{itemize}
+\tightlist
+\item
+  If p-value \textless{} 0.05: reject H0, feedback causes greater energy
+  reduction
+\item
+  If p-value \textgreater= 0.05: cannot reject H0
+\end{itemize}
+
+\textbf{Conclusion:} We fail to reject H0. The evidence is not strong
+enough to claim feedback causes additional savings beyond what the
+control group experienced.
+
+By comparing the \emph{change} in behavior rather than absolute levels,
+we control for the fact that some households naturally use more energy
+than others. This is the within-subject approach from Section 5.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\section{Task 2: Do Wealthy People Save Less
+Water?}\label{task-2-do-wealthy-people-save-less-water}
+
+\subsection{Setting Up the
+Hypotheses}\label{setting-up-the-hypotheses-1}
+
+The question asks about \textbf{savings} (change in behavior), not
+absolute water usage.
+
+\textbf{H0:} There is no difference in water savings between high-income
+(≥9000 CHF) and lower-income households.
+
+\textbf{H1:} There is a difference in water savings between income
+groups.
+
+Two-sided test since I have no prior expectation about direction.
+
+\subsection{Preparing the Data}\label{preparing-the-data}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Merge datasets}
+\NormalTok{combined }\OtherTok{\textless{}{-}} \FunctionTok{merge}\NormalTok{(shower, survey, }\AttributeTok{by =} \StringTok{"Hh\_ID"}\NormalTok{)}
+
+\CommentTok{\# Remove missing income}
+\NormalTok{combined\_clean }\OtherTok{\textless{}{-}}\NormalTok{ combined }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{filter}\NormalTok{(einkommen }\SpecialCharTok{!=} \StringTok{"Keine Angabe"} \SpecialCharTok{\&}\NormalTok{ einkommen }\SpecialCharTok{!=} \StringTok{""}\NormalTok{)}
+
+\CommentTok{\# Define phases}
+\NormalTok{combined\_clean }\OtherTok{\textless{}{-}}\NormalTok{ combined\_clean }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{filter}\NormalTok{(Shower }\SpecialCharTok{\textgreater{}} \DecValTok{1}\NormalTok{) }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{mutate}\NormalTok{(}\AttributeTok{phase =} \FunctionTok{ifelse}\NormalTok{(Shower }\SpecialCharTok{\textless{}=} \DecValTok{11}\NormalTok{, }\StringTok{"baseline"}\NormalTok{, }\StringTok{"intervention"}\NormalTok{))}
+
+\CommentTok{\# Define income groups}
+\NormalTok{high\_income }\OtherTok{\textless{}{-}} \FunctionTok{c}\NormalTok{(}\StringTok{"9000 {-} 9999 Fr."}\NormalTok{, }\StringTok{"10000 Fr. und mehr"}\NormalTok{)}
+\NormalTok{combined\_clean}\SpecialCharTok{$}\NormalTok{income\_group }\OtherTok{\textless{}{-}} \FunctionTok{ifelse}\NormalTok{(combined\_clean}\SpecialCharTok{$}\NormalTok{einkommen }\SpecialCharTok{\%in\%}\NormalTok{ high\_income,}
+                                       \StringTok{"high"}\NormalTok{, }\StringTok{"lower"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+Now calculate volume change per household:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Mean volume per household per phase}
+\NormalTok{hh\_volume }\OtherTok{\textless{}{-}}\NormalTok{ combined\_clean }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{group\_by}\NormalTok{(Hh\_ID, income\_group, phase) }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{summarize}\NormalTok{(}\AttributeTok{mean\_vol =} \FunctionTok{mean}\NormalTok{(Volume, }\AttributeTok{na.rm =} \ConstantTok{TRUE}\NormalTok{), }\AttributeTok{.groups =} \StringTok{"drop"}\NormalTok{) }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{pivot\_wider}\NormalTok{(}\AttributeTok{names\_from =}\NormalTok{ phase, }\AttributeTok{values\_from =}\NormalTok{ mean\_vol) }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{filter}\NormalTok{(}\SpecialCharTok{!}\FunctionTok{is.na}\NormalTok{(baseline) }\SpecialCharTok{\&} \SpecialCharTok{!}\FunctionTok{is.na}\NormalTok{(intervention))}
+
+\CommentTok{\# Calculate savings (positive = saved water)}
+\NormalTok{hh\_volume}\SpecialCharTok{$}\NormalTok{vol\_savings }\OtherTok{\textless{}{-}}\NormalTok{ hh\_volume}\SpecialCharTok{$}\NormalTok{baseline }\SpecialCharTok{{-}}\NormalTok{ hh\_volume}\SpecialCharTok{$}\NormalTok{intervention}
+
+\CommentTok{\# Summary}
+\FunctionTok{cat}\NormalTok{(}\StringTok{"High income households:}\SpecialCharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## High income households:
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{high\_sav }\OtherTok{\textless{}{-}}\NormalTok{ hh\_volume}\SpecialCharTok{$}\NormalTok{vol\_savings[hh\_volume}\SpecialCharTok{$}\NormalTok{income\_group }\SpecialCharTok{==} \StringTok{"high"}\NormalTok{]}
+\FunctionTok{cat}\NormalTok{(}\StringTok{"  N ="}\NormalTok{, }\FunctionTok{length}\NormalTok{(high\_sav), }\StringTok{"}\SpecialCharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##   N = 16
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{cat}\NormalTok{(}\StringTok{"  Mean savings ="}\NormalTok{, }\FunctionTok{round}\NormalTok{(}\FunctionTok{mean}\NormalTok{(high\_sav, }\AttributeTok{na.rm =} \ConstantTok{TRUE}\NormalTok{), }\DecValTok{2}\NormalTok{), }\StringTok{"L}\SpecialCharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##   Mean savings = 2.61 L
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{cat}\NormalTok{(}\StringTok{"}\SpecialCharTok{\textbackslash{}n}\StringTok{Lower income households:}\SpecialCharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## 
+## Lower income households:
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{low\_sav }\OtherTok{\textless{}{-}}\NormalTok{ hh\_volume}\SpecialCharTok{$}\NormalTok{vol\_savings[hh\_volume}\SpecialCharTok{$}\NormalTok{income\_group }\SpecialCharTok{==} \StringTok{"lower"}\NormalTok{]}
+\FunctionTok{cat}\NormalTok{(}\StringTok{"  N ="}\NormalTok{, }\FunctionTok{length}\NormalTok{(low\_sav), }\StringTok{"}\SpecialCharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##   N = 219
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{cat}\NormalTok{(}\StringTok{"  Mean savings ="}\NormalTok{, }\FunctionTok{round}\NormalTok{(}\FunctionTok{mean}\NormalTok{(low\_sav, }\AttributeTok{na.rm =} \ConstantTok{TRUE}\NormalTok{), }\DecValTok{2}\NormalTok{), }\StringTok{"L}\SpecialCharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##   Mean savings = 4.04 L
+\end{verbatim}
+
+\subsection{The Test}\label{the-test}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{result2 }\OtherTok{\textless{}{-}} \FunctionTok{t.test}\NormalTok{(high\_sav, low\_sav, }\AttributeTok{alternative =} \StringTok{"two.sided"}\NormalTok{)}
+\NormalTok{result2}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## 
+##  Welch Two Sample t-test
+## 
+## data:  high_sav and low_sav
+## t = -0.82077, df = 29.692, p-value = 0.4183
+## alternative hypothesis: true difference in means is not equal to 0
+## 95 percent confidence interval:
+##  -4.966494  2.119816
+## sample estimates:
+## mean of x mean of y 
+##  2.614639  4.037978
+\end{verbatim}
+
+\subsection{Interpretation}\label{interpretation-1}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{cat}\NormalTok{(}\StringTok{"P{-}value:"}\NormalTok{, result2}\SpecialCharTok{$}\NormalTok{p.value, }\StringTok{"}\SpecialCharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## P-value: 0.4183193
+\end{verbatim}
+
+From Section 4.4, with alpha = 0.05:
+
+\begin{itemize}
+\tightlist
+\item
+  Type I error = rejecting H0 when true
+\item
+  Type II error = failing to reject H0 when false
+\end{itemize}
+
+\textbf{Observation:} P-value \textgreater= 0.05, so we fail to reject
+H0. High-income and lower-income households show similar water savings.
+Income does not appear to affect conservation behavior.
+
+I expected wealthier households to care less about saving water. Turns
+out that is not the case here - maybe saving water is more about habits
+than finances.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\section{Task 3: Do Men and Women Shower
+Differently?}\label{task-3-do-men-and-women-shower-differently}
+
+\subsection{The Hypotheses}\label{the-hypotheses}
+
+\textbf{H0:} Male and female participants have the same baseline shower
+volume.
+
+\textbf{H1:} They have different baseline shower volumes.
+
+Two-sided test.
+
+\subsection{Baseline Data}\label{baseline-data}
+
+Using baseline phase (showers 2-11) from the merged data:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Baseline phase only}
+\NormalTok{baseline }\OtherTok{\textless{}{-}}\NormalTok{ combined }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{filter}\NormalTok{(Shower }\SpecialCharTok{\textgreater{}} \DecValTok{1} \SpecialCharTok{\&}\NormalTok{ Shower }\SpecialCharTok{\textless{}=} \DecValTok{11}\NormalTok{) }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{filter}\NormalTok{(gesl }\SpecialCharTok{!=} \StringTok{""} \SpecialCharTok{\&} \SpecialCharTok{!}\FunctionTok{is.na}\NormalTok{(gesl))}
+
+\CommentTok{\# Aggregate to household level}
+\NormalTok{hh\_baseline }\OtherTok{\textless{}{-}}\NormalTok{ baseline }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{group\_by}\NormalTok{(Hh\_ID, gesl) }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{summarize}\NormalTok{(}\AttributeTok{avg\_volume =} \FunctionTok{mean}\NormalTok{(Volume, }\AttributeTok{na.rm =} \ConstantTok{TRUE}\NormalTok{), }\AttributeTok{.groups =} \StringTok{"drop"}\NormalTok{)}
+
+\CommentTok{\# Summary by gender}
+\FunctionTok{cat}\NormalTok{(}\StringTok{"Male participants:}\SpecialCharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Male participants:
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{male\_vol }\OtherTok{\textless{}{-}}\NormalTok{ hh\_baseline}\SpecialCharTok{$}\NormalTok{avg\_volume[}\FunctionTok{grepl}\NormalTok{(}\StringTok{"nnlich"}\NormalTok{, hh\_baseline}\SpecialCharTok{$}\NormalTok{gesl)]}
+\FunctionTok{cat}\NormalTok{(}\StringTok{"  N households:"}\NormalTok{, }\FunctionTok{length}\NormalTok{(male\_vol), }\StringTok{"}\SpecialCharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##   N households: 158
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{cat}\NormalTok{(}\StringTok{"  Mean volume:"}\NormalTok{, }\FunctionTok{round}\NormalTok{(}\FunctionTok{mean}\NormalTok{(male\_vol, }\AttributeTok{na.rm =} \ConstantTok{TRUE}\NormalTok{), }\DecValTok{2}\NormalTok{), }\StringTok{"L}\SpecialCharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##   Mean volume: 44.46 L
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{cat}\NormalTok{(}\StringTok{"}\SpecialCharTok{\textbackslash{}n}\StringTok{Female participants:}\SpecialCharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## 
+## Female participants:
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{female\_vol }\OtherTok{\textless{}{-}}\NormalTok{ hh\_baseline}\SpecialCharTok{$}\NormalTok{avg\_volume[}\FunctionTok{grepl}\NormalTok{(}\StringTok{"weiblich"}\NormalTok{, hh\_baseline}\SpecialCharTok{$}\NormalTok{gesl)]}
+\FunctionTok{cat}\NormalTok{(}\StringTok{"  N households:"}\NormalTok{, }\FunctionTok{length}\NormalTok{(female\_vol), }\StringTok{"}\SpecialCharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##   N households: 90
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{cat}\NormalTok{(}\StringTok{"  Mean volume:"}\NormalTok{, }\FunctionTok{round}\NormalTok{(}\FunctionTok{mean}\NormalTok{(female\_vol, }\AttributeTok{na.rm =} \ConstantTok{TRUE}\NormalTok{), }\DecValTok{2}\NormalTok{), }\StringTok{"L}\SpecialCharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##   Mean volume: 41.78 L
+\end{verbatim}
+
+\subsection{The Test}\label{the-test-1}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{result3 }\OtherTok{\textless{}{-}} \FunctionTok{t.test}\NormalTok{(male\_vol, female\_vol, }\AttributeTok{alternative =} \StringTok{"two.sided"}\NormalTok{)}
+\NormalTok{result3}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## 
+##  Welch Two Sample t-test
+## 
+## data:  male_vol and female_vol
+## t = 0.82393, df = 198.14, p-value = 0.411
+## alternative hypothesis: true difference in means is not equal to 0
+## 95 percent confidence interval:
+##  -3.727479  9.077606
+## sample estimates:
+## mean of x mean of y 
+##  44.45506  41.78000
+\end{verbatim}
+
+\subsection{Interpretation}\label{interpretation-2}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{cat}\NormalTok{(}\StringTok{"P{-}value:"}\NormalTok{, result3}\SpecialCharTok{$}\NormalTok{p.value, }\StringTok{"}\SpecialCharTok{\textbackslash{}n}\StringTok{"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## P-value: 0.4109699
+\end{verbatim}
+
+From Central Limit Theorem (Section 2.5), with N \textgreater{} 30 per
+group, the t-test is appropriate.
+
+\textbf{Conclusion:} We fail to reject H0. Gender does not significantly
+influence baseline shower volume.
+
+I thought women might use more water since people say they take longer
+showers. But volume and duration are different - flow rate matters too.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\section{Summary}\label{summary}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1538}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2564}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1538}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2308}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2051}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Task
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Question
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Test
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+p-value
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Result
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 & Feedback reduces energy? & One-sided t-test on savings & 0.9956 &
+Keep H0 \\
+2 & Income affects savings? & Two-sided t-test on savings & 0.4183 &
+Keep H0 \\
+3 & Gender affects volume? & Two-sided t-test & 0.411 & Keep H0 \\
+\end{longtable}
+
+Key methodology points:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  For treatment effects (Task 1 \& 2), I compared \textbf{changes} from
+  baseline to intervention
+\item
+  Aggregated to household level to avoid pseudo-replication
+\item
+  Used appropriate one/two-sided tests based on hypotheses
+\end{enumerate}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\section{Session Info}\label{session-info}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{sessionInfo}\NormalTok{()}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## R version 4.5.1 (2025-06-13 ucrt)
+## Platform: x86_64-w64-mingw32/x64
+## Running under: Windows 11 x64 (build 26200)
+## 
+## Matrix products: default
+##   LAPACK version 3.12.1
+## 
+## locale:
+## [1] LC_COLLATE=English_United Kingdom.utf8 
+## [2] LC_CTYPE=English_United Kingdom.utf8   
+## [3] LC_MONETARY=English_United Kingdom.utf8
+## [4] LC_NUMERIC=C                           
+## [5] LC_TIME=English_United Kingdom.utf8    
+## 
+## time zone: Europe/Berlin
+## tzcode source: internal
+## 
+## attached base packages:
+## [1] stats     graphics  grDevices utils     datasets  methods   base     
+## 
+## other attached packages:
+## [1] tidyr_1.3.1 dplyr_1.1.4
+## 
+## loaded via a namespace (and not attached):
+##  [1] digest_0.6.39    R6_2.6.1         fastmap_1.2.0    tidyselect_1.2.1
+##  [5] xfun_0.55        magrittr_2.0.4   glue_1.8.0       tibble_3.3.0    
+##  [9] knitr_1.51       pkgconfig_2.0.3  htmltools_0.5.9  rmarkdown_2.30  
+## [13] generics_0.1.4   lifecycle_1.0.4  cli_3.6.5        vctrs_0.6.5     
+## [17] withr_3.0.2      compiler_4.5.1   purrr_1.2.0      tools_4.5.1     
+## [21] pillar_1.11.1    evaluate_1.0.5   yaml_2.3.12      rlang_1.1.6
+\end{verbatim}
+
+\end{document}

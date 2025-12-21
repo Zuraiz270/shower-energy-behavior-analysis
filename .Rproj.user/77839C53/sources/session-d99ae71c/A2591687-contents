@@ -1,0 +1,328 @@
+---
+title: "Bonus Exercise 01 - Applied Data Analytics and Machine Learning"
+author: "Zuraiz_2177213"
+date: "`r Sys.Date()`"
+output: 
+  pdf_document:
+    toc: true
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
+```
+
+# Disclosure on AI Usage
+
+I used AI tools to help me with parts of this assignment. Specifically:
+
+- Debugging some R code errors I encountered
+- Checking if my hypothesis formulations were correct
+- Formatting the R Markdown structure
+
+The statistical reasoning and interpretation of results are my own work based on the lecture materials.
+
+---
+
+# Loading the Data
+
+Let me start by loading both datasets and checking what we are working with.
+
+```{r}
+# Reading the data files
+# Note: German format uses semicolon as separator and comma as decimal
+shower <- read.csv("Shower_data.csv", sep = ";", dec = ",")
+survey <- read.csv("Shower_survey_data.csv", sep = ";", dec = ",")
+
+# Quick look at the shower data
+head(shower)
+names(shower)
+
+# Quick look at the survey data  
+head(survey)
+names(survey)
+```
+
+From the data, I can see that:
+
+- The shower data has information about each individual shower (volume, temperature, duration, etc.)
+- The survey data contains demographic info like income (einkommen) and gender (gesl)
+- Both can be linked using Hh_ID (household identifier)
+
+---
+
+# Task 1: Does Real-Time Feedback Reduce Energy Use?
+
+## Setting Up the Hypotheses
+
+From the lectures on inferential statistics (Section 4.3), I learned that we need to set up two competing hypotheses. The null hypothesis represents "no effect" and we try to find evidence against it.
+
+**Null Hypothesis (H0):** Giving people real-time feedback about their shower does not reduce energy consumption. In other words, the average energy per shower is the same whether people get feedback or not.
+
+**Alternative Hypothesis (H1):** Real-time feedback leads to lower energy consumption per shower.
+
+Since we specifically expect the feedback to *decrease* energy use (not just change it), this is a one-sided test. As discussed in Section 4.3b, one-sided tests are appropriate when we have a directional expectation.
+
+I will use alpha = 0.05 as my significance level, which is the standard choice mentioned in the lectures.
+
+## The Approach
+
+According to the assignment, energy consumption can be calculated with this formula:
+
+$$Energy = \frac{Volume \times (Temperature - 12)}{0.65} \times \frac{4.184}{3600}$$
+
+The result is in kWh. Let me apply this to calculate energy for every shower.
+
+Looking at the data, the "group" column seems to indicate different experimental conditions. Based on the experimental design concepts from Section 5, I assume that one of these groups is the control group (no feedback) and the others received some form of feedback treatment.
+
+```{r}
+# Calculate energy for each shower
+shower$energy <- (shower$Volume * (shower$Avgtemperature - 12) / 0.65) * 4.184 / 3600
+
+# Check what groups exist
+table(shower$group)
+
+# Let me check the mean energy by group to understand the data better
+tapply(shower$energy, shower$group, mean, na.rm = TRUE)
+```
+
+Based on this, I will treat group 5 as the control group (no feedback) and groups 1-4 as treatment groups (with feedback). This follows the typical experimental design where you have one control and multiple treatment conditions.
+
+```{r}
+# Split data into treatment and control
+treatment <- shower$energy[shower$group != 5]
+control <- shower$energy[shower$group == 5]
+
+# Basic descriptive statistics
+cat("Treatment group (with feedback):\n")
+cat("  Sample size:", length(treatment), "\n")
+cat("  Mean energy:", round(mean(treatment, na.rm = TRUE), 4), "kWh\n")
+cat("  Std deviation:", round(sd(treatment, na.rm = TRUE), 4), "\n")
+
+cat("\nControl group (no feedback):\n")
+cat("  Sample size:", length(control), "\n")
+cat("  Mean energy:", round(mean(control, na.rm = TRUE), 4), "kWh\n")
+cat("  Std deviation:", round(sd(control, na.rm = TRUE), 4), "\n")
+```
+
+## Running the Test
+
+Now I perform a two-sample t-test. From Section 4.3b, I know that this compares the means of two independent groups. Since we do not assume equal variances, R uses Welch's t-test by default, which is a safer choice.
+
+```{r}
+# One-sided t-test: is treatment mean LESS than control mean?
+result1 <- t.test(treatment, control, alternative = "less")
+result1
+```
+
+## What Does This Mean?
+
+```{r}
+cat("The p-value is:", result1$p.value, "\n")
+```
+
+Following the decision rule from the lectures (Section 4.3a):
+
+- If p-value < 0.05, we reject H0 and accept that feedback reduces energy use
+- If p-value >= 0.05, we cannot reject H0
+
+Looking at my results, the treatment group has a mean of about `r round(mean(treatment, na.rm=TRUE), 2)` kWh compared to the control group's `r round(mean(control, na.rm=TRUE), 2)` kWh. 
+
+The t-test tells us whether this difference is statistically significant or could just be random variation. As we learned in Section 4.4, even if we see a difference in the sample means, we need to check if this difference is large enough relative to the variability in the data.
+
+**My conclusion:** Based on the p-value, `r if(result1$p.value < 0.05) {"we can reject H0 and conclude that real-time feedback significantly reduces shower energy consumption."} else {"we cannot reject H0. The evidence is not strong enough to claim that feedback reduces energy use."}`
+
+I think this makes sense - when people see how much energy they use in real-time, they probably cut their showers shorter or use less hot water. Though I wonder if the effect wears off after a few weeks once people get used to it.
+
+---
+
+# Task 2: Do Wealthy People Save Less Water?
+
+## Setting Up the Hypotheses
+
+This task asks whether household income affects how people change their water consumption. Maybe wealthy people do not care about saving water because they can afford the bill?
+
+**H0:** There is no difference in water consumption behavior between high-income households (9000 CHF or more per month) and lower-income households.
+
+**H1:** There is a difference in water consumption between the two income groups.
+
+This is a two-sided test because I do not have a strong prior belief about which direction the difference would go.
+
+## Preparing the Data
+
+First, I need to merge the datasets and sort out the income variable. The assignment says to remove people who did not report their income.
+
+```{r}
+# Merge the datasets
+combined <- merge(shower, survey, by = "Hh_ID")
+
+# Check the income categories
+table(survey$einkommen)
+
+# Remove entries with no income information
+combined_clean <- combined[combined$einkommen != "Keine Angabe" & 
+                            combined$einkommen != "", ]
+
+# How many observations left?
+cat("Observations after removing missing income:", nrow(combined_clean), "\n")
+```
+
+Now I need to create two groups based on income. The high-income group should include people earning 9000 CHF or more per month.
+
+```{r}
+# Define high income categories
+high_income <- c("9000 - 9999 Fr.", "10000 Fr. und mehr")
+
+# Create income group variable
+combined_clean$income_group <- ifelse(combined_clean$einkommen %in% high_income,
+                                       "high", "lower")
+
+# Check the split
+table(combined_clean$income_group)
+```
+
+For comparing water consumption, I will look at the average volume per household in each income group.
+
+```{r}
+# Calculate mean volume per household
+library(dplyr)
+
+household_means <- combined_clean %>%
+  group_by(Hh_ID, income_group) %>%
+  summarize(avg_volume = mean(Volume, na.rm = TRUE), .groups = "drop")
+
+# Separate by income group
+high_vol <- household_means$avg_volume[household_means$income_group == "high"]
+lower_vol <- household_means$avg_volume[household_means$income_group == "lower"]
+
+# Descriptive stats
+cat("High income households:\n")
+cat("  N =", length(high_vol), "\n")
+cat("  Mean volume =", round(mean(high_vol), 2), "L\n")
+
+cat("\nLower income households:\n")
+cat("  N =", length(lower_vol), "\n")
+cat("  Mean volume =", round(mean(lower_vol), 2), "L\n")
+```
+
+## The Test
+
+```{r}
+# Two-sided t-test
+result2 <- t.test(high_vol, lower_vol, alternative = "two.sided")
+result2
+```
+
+## Interpretation
+
+```{r}
+cat("P-value:", result2$p.value, "\n")
+```
+
+From Section 4.4 on Type I and Type II errors, I understand that:
+
+- Type I error = rejecting H0 when it is actually true (false positive)
+- Type II error = failing to reject H0 when it is actually false (false negative)
+
+With alpha = 0.05, I accept a 5% chance of making a Type I error.
+
+**My observation:** `r if(result2$p.value < 0.05) {"The p-value is below 0.05, so we reject H0. High-income and lower-income households do behave differently regarding water consumption."} else {"The p-value is above 0.05, so we fail to reject H0. This suggests that income level does not significantly affect water consumption patterns. In other words, wealthy people save water similarly to less wealthy people."}`
+
+I expected richer households to not care as much about water usage since the bill is not a big deal for them. But apparently that is not the case here. Maybe saving water is more about habits than money.
+
+---
+
+# Task 3: Do Men and Women Shower Differently?
+
+## The Hypotheses
+
+Here I want to check if gender affects how much water people use during their baseline showers (before any intervention).
+
+**H0:** Male and female participants have the same average shower volume during the baseline phase.
+
+**H1:** Male and female participants have different average shower volumes during the baseline phase.
+
+Again, this is two-sided since I do not assume one gender uses more water than the other.
+
+## Identifying Baseline Phase
+
+The baseline phase is before any feedback was given. Looking at the experimental design (Section 5.2), the control group never received treatment, so their behavior represents baseline behavior throughout the study. I will use group 5 for this analysis.
+
+```{r}
+# Filter for baseline (control group)
+baseline <- combined[combined$group == 5, ]
+
+# Check the gender variable
+table(baseline$gesl)
+
+# Remove missing gender entries
+baseline_clean <- baseline[baseline$gesl != "" & !is.na(baseline$gesl), ]
+
+# Check again
+table(baseline_clean$gesl)
+```
+
+```{r}
+# Get volumes by gender
+# Note: German uses "männlich" for male and "weiblich" for female
+
+male_showers <- baseline_clean$Volume[grepl("nnlich", baseline_clean$gesl)]
+female_showers <- baseline_clean$Volume[grepl("weiblich", baseline_clean$gesl)]
+
+# Summary
+cat("Male participants:\n")
+cat("  N showers:", length(male_showers), "\n")
+cat("  Mean volume:", round(mean(male_showers, na.rm = TRUE), 2), "L\n")
+cat("  SD:", round(sd(male_showers, na.rm = TRUE), 2), "\n")
+
+cat("\nFemale participants:\n")
+cat("  N showers:", length(female_showers), "\n")
+cat("  Mean volume:", round(mean(female_showers, na.rm = TRUE), 2), "L\n")
+cat("  SD:", round(sd(female_showers, na.rm = TRUE), 2), "\n")
+```
+
+## Running the Test
+
+```{r}
+result3 <- t.test(male_showers, female_showers, alternative = "two.sided")
+result3
+```
+
+## What I Found
+
+```{r}
+cat("P-value:", result3$p.value, "\n")
+```
+
+From the Central Limit Theorem covered in Section 2.5, I know that with large enough samples (typically N > 30), the sampling distribution of the mean approaches a normal distribution. This justifies using the t-test here since both groups have more than 30 observations.
+
+**My conclusion:** `r if(result3$p.value < 0.05) {"We reject H0. There is a statistically significant difference in baseline shower volumes between men and women."} else {"We fail to reject H0. Gender does not appear to significantly influence baseline shower volume. Men and women seem to use similar amounts of water during their showers."}`
+
+I thought there might be a bigger difference since people often say women take longer showers compared to men. But shower duration and water volume are not the same thing, so maybe flow rate plays a role here too.
+
+---
+
+# Summary
+
+Here is a quick overview of what I found:
+
+| Task | Question | Test Type | p-value | Conclusion |
+|------|----------|-----------|---------|------------|
+| 1 | Feedback reduces energy? | One-sided t-test | `r round(result1$p.value, 4)` | `r if(result1$p.value < 0.05) "Yes, reject H0" else "No, keep H0"` |
+| 2 | Income affects water use? | Two-sided t-test | `r round(result2$p.value, 4)` | `r if(result2$p.value < 0.05) "Yes, reject H0" else "No, keep H0"` |
+| 3 | Gender affects volume? | Two-sided t-test | `r round(result3$p.value, 4)` | `r if(result3$p.value < 0.05) "Yes, reject H0" else "No, keep H0"` |
+
+These analyses follow the methodology from the lectures:
+
+1. Formulate clear H0 and H1 based on the research question
+2. Choose appropriate test (one-sided vs two-sided, based on our expectations)
+3. Run the statistical test and get the p-value
+4. Compare p-value to alpha and make a decision
+5. Interpret the result in context of the original question
+
+---
+
+# Session Info
+
+```{r}
+sessionInfo()
+```

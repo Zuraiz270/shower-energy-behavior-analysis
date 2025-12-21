@@ -1,0 +1,7 @@
+"0","# Reading the data files"
+"0","# Note: German format uses semicolon as separator and comma as decimal"
+"0","shower <- read.csv(""Shower_data.csv"", sep = "";"", dec = "","")"
+"0","survey <- read.csv(""Shower_survey_data.csv"", sep = "";"", dec = "","")"
+"0",""
+"0","# Quick look at the shower data"
+"0","head(shower)"
